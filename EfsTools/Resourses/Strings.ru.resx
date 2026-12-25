@@ -528,4 +528,7 @@
   <data name="QcdmVerifyResultFormat" xml:space="preserve">
     <value>Проверено файлов: {0}, отличается: {1}</value>
   </data>
+  <data name="QcdmPortBusyFormat" xml:space="preserve">
+    <value>COM-порт '{0}' занят. Повторные попытки в течение {1} с ...</value>
+  </data>
 </root>

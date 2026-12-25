@@ -36,6 +36,16 @@ public class FakePort : DispatchProxy
     /// <summary>True if the write buffer was reset while the driver still used it.</summary>
     public bool IsInterrupted { get; private set; }
 
+    /// <summary>The errors of the next attempts to open the port. The last one can repeat.</summary>
+    public Queue<Exception> OpenErrors { get; } = [];
+
+    /// <summary>Keeps the last of <see cref="OpenErrors" /> for all later attempts.</summary>
+    public bool RepeatsLastError { get; set; }
+
+    public int OpenCount { get; private set; }
+
+    public bool IsDisposed { get; private set; }
+
     /// <param name="device">Gets one transfer and returns the pieces in which the answer arrives.</param>
     public static (SerialPortStream Stream, FakePort Port) Create(Func<byte[], IEnumerable<byte[]>> device)
     {
@@ -54,10 +64,17 @@ public class FakePort : DispatchProxy
         switch (name)
         {
             case "Open":
+                ++OpenCount;
+                if (OpenErrors.Count > 0)
+                {
+                    throw RepeatsLastError && OpenErrors.Count == 1 ? OpenErrors.Peek() : OpenErrors.Dequeue();
+                }
+
                 _properties["IsOpen"] = true;
                 return null;
             case "Close":
             case "Dispose":
+                IsDisposed |= name == "Dispose";
                 Stop();
                 return null;
             case "CreateSerialBuffer":

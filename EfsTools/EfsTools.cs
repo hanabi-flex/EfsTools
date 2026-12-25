@@ -453,7 +453,7 @@ namespace EfsTools
                 _logger.LogInfo(Strings.QcdmUseComPortFormat, manager.PortName);
             }
 
-            manager.Open();
+            manager.OpenWhenFree(TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(500));
             manager.SendPassword(_config.Password);
             manager.SendSpc(_config.Spc);
             manager.DisableLogs();

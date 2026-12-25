@@ -880,6 +880,15 @@ namespace EfsTools.Resourses {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Serial port &apos;{0}&apos; is busy. Trying again for up to {1} seconds ....
+        /// </summary>
+        internal static string QcdmPortBusyFormat {
+            get {
+                return ResourceManager.GetString("QcdmPortBusyFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Processing &apos;{0}&apos; ....
         /// </summary>
         internal static string QcdmProcessingFormat {

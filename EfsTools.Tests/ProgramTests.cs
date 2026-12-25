@@ -1,3 +1,5 @@
+using EfsTools.Qualcomm;
+
 namespace EfsTools.Tests;
 
 /// <summary>Only commands that do not open a serial port: the computer may have a real one.</summary>
@@ -26,5 +28,14 @@ public sealed class ProgramTests
     public void ErrorsComeBeforeDifferences(int expected, bool hasErrors, int differentCount)
     {
         Assert.AreEqual(expected, Program.GetExitCode(hasErrors, differentCount));
+    }
+
+    [TestMethod]
+    public void OnlyAPortThatDidNotOpenHasItsOwnExitCode()
+    {
+        var error = new IOException("Unknown error 0xAA: COM4", 170);
+        Assert.AreEqual(3, Program.GetExitCode(new QcdmPortOpenException(error)));
+        Assert.AreEqual(1, Program.GetExitCode(error));
+        Assert.AreEqual(1, Program.GetExitCode(new QcdmManagerException("Serial port is not open")));
     }
 }

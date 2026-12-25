@@ -528,4 +528,7 @@
   <data name="QcdmVerifyResultFormat" xml:space="preserve">
     <value>Verified {0} files, {1} different</value>
   </data>
+  <data name="QcdmPortBusyFormat" xml:space="preserve">
+    <value>Serial port '{0}' is busy. Trying again for up to {1} seconds ...</value>
+  </data>
 </root>

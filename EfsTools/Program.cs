@@ -2,6 +2,7 @@ using System;
 using CommandLine;
 using CommandLine.Text;
 using EfsTools.CommandLineOptions;
+using EfsTools.Qualcomm;
 using EfsTools.Qualcomm.QcdmCommands;
 using EfsTools.Resourses;
 
@@ -12,6 +13,7 @@ namespace EfsTools
         private const int Success = 0;
         private const int Failure = 1;
         private const int VerificationMismatch = 2;
+        private const int PortNotOpened = 3;
 
         private static int Main(string[] args)
         {
@@ -92,7 +94,7 @@ namespace EfsTools
             catch (Exception ex)
             {
                 logger?.LogError(Strings.CriticalErrorFormat, ex.Message);
-                return Failure;
+                return GetExitCode(ex);
             }
 
             return GetExitCode(!isParsed || logger.HasErrors, differentCount);
@@ -106,6 +108,11 @@ namespace EfsTools
             }
 
             return differentCount > 0 ? VerificationMismatch : Success;
+        }
+
+        internal static int GetExitCode(Exception exception)
+        {
+            return exception is QcdmPortOpenException ? PortNotOpened : Failure;
         }
     }
 }

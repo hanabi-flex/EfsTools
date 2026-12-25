@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -32,6 +33,15 @@ namespace EfsTools.Qualcomm
         }
     }
 
+    /// <summary>The port could not be opened, so the command has not reached the device. The message is the original one.</summary>
+    internal class QcdmPortOpenException : Exception
+    {
+        public QcdmPortOpenException(Exception innerException)
+            : base(innerException.Message, innerException)
+        {
+        }
+    }
+
     internal class QcdmManager : IDisposable
     {
         private const int NvItemSize = 128;
@@ -41,6 +51,7 @@ namespace EfsTools.Qualcomm
         private const int RxTimeout = 15 * 1000;
         private const int SpcLength = 6;
         private const int PasswordLength = 16;
+        private const int ErrorBusy = 170;
 
         private readonly HdlcSerial _port;
         private bool _doEventReport;
@@ -212,6 +223,55 @@ namespace EfsTools.Qualcomm
         public void Open()
         {
             _port.Open();
+        }
+
+        /// <summary>
+        ///     Opens the port and tries again while Windows reports it as busy. No command has been sent yet. If the port
+        ///     does not open, it is disposed and the error becomes a <see cref="QcdmPortOpenException" />.
+        /// </summary>
+        public void OpenWhenFree(TimeSpan limit, TimeSpan interval)
+        {
+            // Without a name no port was found, so there was nothing to open.
+            var hasPort = !string.IsNullOrWhiteSpace(PortName);
+            try
+            {
+                RetryOpen(limit, interval);
+            }
+            catch (Exception ex)
+            {
+                _port.Dispose();
+                if (hasPort)
+                {
+                    throw new QcdmPortOpenException(ex);
+                }
+
+                throw;
+            }
+        }
+
+        private void RetryOpen(TimeSpan limit, TimeSpan interval)
+        {
+            var time = Stopwatch.StartNew();
+            var isFirst = true;
+            while (true)
+            {
+                try
+                {
+                    Open();
+                    return;
+                }
+                // SerialPortStream puts the plain Win32 code into HResult.
+                catch (IOException ex) when (ex.HResult == ErrorBusy && time.Elapsed < limit)
+                {
+                    if (isFirst)
+                    {
+                        _logger.LogInfo(Strings.QcdmPortBusyFormat, PortName, (int) limit.TotalSeconds);
+                        isFirst = false;
+                    }
+                }
+
+                Thread.Sleep(interval);
+            }
         }
 
         public void Close()

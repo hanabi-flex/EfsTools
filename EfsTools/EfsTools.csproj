@@ -5,7 +5,7 @@
 	<LangVersion>latest</LangVersion>
 	<Title>EfsTools</Title>
 	<Description>EFS Tools Application</Description>
-    <Version>0.14.1</Version>
+    <Version>0.14.2</Version>
     <Copyright>Copyright (c) JohnBel 2021  (http://johnbel.github.io/)</Copyright>
     <Company>JohnBel</Company>
 	<Nullable>disable</Nullable>
