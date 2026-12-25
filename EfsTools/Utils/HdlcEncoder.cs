@@ -90,8 +90,10 @@ namespace EfsTools.Utils
 
                 if (data[i] == HdlcEscChar)
                 {
-                    buffer.WriteByte((byte) (data[i + 1] ^ HdlcEscMask));
-                    i++;
+                    if (++i < size)
+                    {
+                        buffer.WriteByte((byte) (data[i] ^ HdlcEscMask));
+                    }
                 }
                 else
                 {
@@ -111,7 +113,7 @@ namespace EfsTools.Utils
 
             var resultCrc = Crc16(result);
 
-            if (resultCrc[0] != crc[0] && resultCrc[1] != crc[1])
+            if (resultCrc[0] != crc[0] || resultCrc[1] != crc[1])
             {
                 var msg = string.Format(Strings.HdlcInvalidResponseCrcFormat, BitConverter.ToUInt16(crc, 0),
                     BitConverter.ToUInt16(resultCrc, 0));

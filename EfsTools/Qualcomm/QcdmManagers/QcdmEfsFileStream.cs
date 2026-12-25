@@ -83,19 +83,16 @@ namespace EfsTools.Qualcomm.QcdmManagers
                 CheckManager();
                 _stat = Stat();
                 var request = new EfsOpenFileCommandRequest(_fileName, _flags, _permission);
-                var response = _manager.ExecuteQcdmCommandRequest<EfsOpenFileCommandResponse>(request);
-                if (response != null)
+                var response = _manager.ExecuteRequiredQcdmCommandRequest<EfsOpenFileCommandResponse>(request);
+                if (response.IsError)
                 {
-                    if (response.IsError)
-                    {
-                        var errorMessage = QcdmEfsErrorsUtils.EfsErrorString(response.Error);
-                        throw new QcdmEfsFileStreamException(string.Format(Strings.QcdmCantOpenEfsFileFormat, _fileName,
-                            errorMessage));
-                    }
-
-                    _file = response.File;
-                    _position = 0;
+                    var errorMessage = QcdmEfsErrorsUtils.EfsErrorString(response.Error);
+                    throw new QcdmEfsFileStreamException(string.Format(Strings.QcdmCantOpenEfsFileFormat, _fileName,
+                        errorMessage));
                 }
+
+                _file = response.File;
+                _position = 0;
             }
         }
 
@@ -105,12 +102,9 @@ namespace EfsTools.Qualcomm.QcdmManagers
             {
                 CheckManager();
                 var request = new EfsCloseFileCommandRequest(_file);
-                var response = _manager.ExecuteQcdmCommandRequest<EfsCloseFileCommandResponse>(request);
-                if (response != null)
-                {
-                    QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
-                    _file = -1;
-                }
+                var response = _manager.ExecuteRequiredQcdmCommandRequest<EfsCloseFileCommandResponse>(request);
+                QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
+                _file = -1;
             }
 
             base.Close();
@@ -220,32 +214,37 @@ namespace EfsTools.Qualcomm.QcdmManagers
         public override int Read(byte[] buffer, int offset, int count)
         {
             var request = new EfsReadFileCommandRequest(_file, (uint) count, (uint) _position);
-            var response = _manager.ExecuteQcdmCommandRequest<EfsReadFileCommandResponse>(request);
-            if (response != null)
-            {
-                QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
-                var data = response.Data;
-                var read = data.Length;
-                Array.Copy(data, 0, buffer, offset, read);
-                _position += read;
-                return read;
-            }
-            return 0;
+            var response = _manager.ExecuteRequiredQcdmCommandRequest<EfsReadFileCommandResponse>(request);
+            QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
+            var data = response.Data;
+            var read = data.Length;
+            Array.Copy(data, 0, buffer, offset, read);
+            _position += read;
+            return read;
         }
 
         public override void Write(byte[] buffer, int offset, int count)
         {
-            var request = new EfsWriteFileCommandRequest(_file, (uint) _position, buffer, offset, count);
-            var response = _manager.ExecuteQcdmCommandRequest<EfsWriteFileCommandResponse>(request);
-            if (response != null)
+            while (count > 0)
             {
+                var request = new EfsWriteFileCommandRequest(_file, (uint) _position, buffer, offset, count);
+                var response = _manager.ExecuteRequiredQcdmCommandRequest<EfsWriteFileCommandResponse>(request);
                 QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
                 var written = response.BytesWritten;
-                _position += written;
-                if (_stat != null)
+                if (written <= 0 || written > count)
                 {
-                    _stat = FStat();
+                    throw new QcdmEfsFileStreamException(string.Format(Strings.QcdmInvalidWrittenSizeFormat, written,
+                        count));
                 }
+
+                _position += written;
+                offset += written;
+                count -= written;
+            }
+
+            if (_stat != null)
+            {
+                _stat = FStat();
             }
         }
     }

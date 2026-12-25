@@ -24,5 +24,9 @@ namespace EfsTools.CommandLineOptions
 
         [Option('v', "processNvItems", Required = false, HelpText = "Process NV items", Default = false)]
         public bool ProcessNvItems { get; set; }
+
+        [Option("verify", Required = false, HelpText = "Read the uploaded files back and compare them",
+            Default = false)]
+        public bool Verify { get; set; }
     }
 }

@@ -501,4 +501,31 @@
   <data name="WebDavWarningPathNotFoundFormat" xml:space="preserve">
     <value>Путь "{0}" не найден</value>
   </data>
+  <data name="QcdmErrorOnVerifyFormat" xml:space="preserve">
+    <value>Ошибка при проверке файла '{0}'. {1}</value>
+  </data>
+  <data name="QcdmInvalidWrittenSizeFormat" xml:space="preserve">
+    <value>Устройство сообщило о записи {0} байт для блока размером {1} байт</value>
+  </data>
+  <data name="QcdmNvItemNotWrittenFormat" xml:space="preserve">
+    <value>Элемент NV {0} не записан. {1}</value>
+  </data>
+  <data name="QcdmNvStatusFormat" xml:space="preserve">
+    <value>Статус {0}</value>
+  </data>
+  <data name="QcdmVerifyDifferentFormat" xml:space="preserve">
+    <value>Файл '{0}' отличается после выгрузки. Ожидалось {1} байт, прочитано {2} байт, первое отличие в позиции {3}</value>
+  </data>
+  <data name="QcdmVerifying" xml:space="preserve">
+    <value>Проверка выгруженных файлов ...</value>
+  </data>
+  <data name="QcdmVerifyNvDifferentFormat" xml:space="preserve">
+    <value>Элемент NV {0} отличается после выгрузки</value>
+  </data>
+  <data name="QcdmVerifyNvUnreadableFormat" xml:space="preserve">
+    <value>Элемент NV {0} не удалось прочитать</value>
+  </data>
+  <data name="QcdmVerifyResultFormat" xml:space="preserve">
+    <value>Проверено файлов: {0}, отличается: {1}</value>
+  </data>
 </root>

@@ -247,11 +247,8 @@ namespace EfsTools.Qualcomm.QcdmManagers
                 if (manager.IsOpen)
                 {
                     var request = new EfsPutItemFileCommandRequest(path, flags, permission, data);
-                    var response = manager.ExecuteQcdmCommandRequest<EfsPutItemFileCommandResponse>(request);
-                    if (response != null)
-                    {
-                        QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
-                    }
+                    var response = manager.ExecuteRequiredQcdmCommandRequest<EfsPutItemFileCommandResponse>(request);
+                    QcdmEfsErrorsUtils.ThrowQcdmEfsErrorsIfNeed(response.Error);
                 }
             }
         }

@@ -99,7 +99,7 @@ namespace EfsTools.Qualcomm.QcdmCommands
                                     {
                                         if (Logger != null)
                                         {
-                                            Logger.LogError(e.Message);
+                                            Logger.LogWarning(e.InnerException?.Message ?? e.Message);
                                         }
                                     }
 
@@ -147,7 +147,7 @@ namespace EfsTools.Qualcomm.QcdmCommands
                             {
                                 if (Logger != null)
                                 {
-                                    Logger.LogError(e.Message);
+                                    Logger.LogWarning(e.InnerException?.Message ?? e.Message);
                                 }
                             }
 

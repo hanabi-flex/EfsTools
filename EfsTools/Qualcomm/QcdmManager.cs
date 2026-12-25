@@ -23,6 +23,15 @@ namespace EfsTools.Qualcomm
         }
     }
 
+    /// <summary>The device answered that it does not accept the command.</summary>
+    internal class QcdmCommandRejectedException : QcdmManagerException
+    {
+        public QcdmCommandRejectedException(string message)
+            : base(message)
+        {
+        }
+    }
+
     internal class QcdmManager : IDisposable
     {
         private const int NvItemSize = 128;
@@ -40,12 +49,17 @@ namespace EfsTools.Qualcomm
         
         public QcdmManager(string port, int baudrate, int timeout, bool sendControlChar, 
             bool ignoreUnsupportedCommands, Logger logger)
+            : this(new HdlcSerial(GetSerialPort(port, baudrate, sendControlChar, ignoreUnsupportedCommands, logger),
+                baudrate, timeout, sendControlChar), ignoreUnsupportedCommands, logger)
+        {
+        }
+
+        internal QcdmManager(HdlcSerial port, bool ignoreUnsupportedCommands, Logger logger)
         {
             _doEventReport = false;
             _logger = logger;
             _ignoreUnsupportedCommands = ignoreUnsupportedCommands;
-            var realPort = GetSerialPort(port, baudrate, sendControlChar, ignoreUnsupportedCommands, logger);
-            _port = new HdlcSerial(realPort, baudrate, timeout, sendControlChar);
+            _port = port;
             Gsm = new QcdmGsmManager(this);
             CallManager = new QcdmCallManager(this);
             Efs = new QcdmEfsManager(this);
@@ -617,7 +631,7 @@ namespace EfsTools.Qualcomm
 
         private static void LogResponse(Logger logger, EventReportCommandResponse response)
         {
-            foreach (var ev in response.Events)
+            foreach (var ev in response.Events ?? [])
             {
                 logger.LogInfo("[EVT]  {0} {1}", ev.Time, ev.EventId);
             }
@@ -649,6 +663,25 @@ namespace EfsTools.Qualcomm
             var response = ExecuteQcdmCommandRequest(request);
             return response as T;
         }
+
+        /// <summary>
+        ///     Executes a command whose result must not be lost. Unlike ExecuteQcdmCommandRequest it throws when the
+        ///     device rejects the command, even if unsupported commands are ignored.
+        /// </summary>
+        public T ExecuteRequiredQcdmCommandRequest<T>(IQcdmCommandRequest request) where T : class, IQcdmCommandResponse
+        {
+            var response = ExecuteQcdmCommandRequest(request);
+            switch (response.Command)
+            {
+                case QcdmCommand.BadCmd:
+                    throw new QcdmCommandRejectedException(Strings.QcdmCommandBadCmd);
+                case QcdmCommand.BadParm:
+                    throw new QcdmCommandRejectedException(Strings.QcdmCommandBadParm);
+            }
+
+            return response as T ?? throw new QcdmManagerException(Strings.QcdmInvalidResponse);
+        }
+
         public IQcdmCommandResponse ExecuteQcdmCommandRequest(IQcdmCommandRequest request)
         {
             if (!IsOpen)
@@ -688,9 +721,8 @@ namespace EfsTools.Qualcomm
             {
                 _port.Write(data);
 
-                var doRead = true;
-                var counter = 30;
-                while (doRead)
+                var time = Stopwatch.StartNew();
+                while (true)
                 {
                     var responseData = _port.Read();
                     if (logCommands)
@@ -698,22 +730,25 @@ namespace EfsTools.Qualcomm
                         LogCommandResponseDebug(request.Command, responseData);
                     }
 
-                    response = CreateResponse(responseData);
-                    doRead = response.Command != request.Command &&
-                             response.Command != QcdmCommand.BadCmd &&
-                             response.Command != QcdmCommand.BadLen &&
-                             response.Command != QcdmCommand.BadParm;
-                    if (doRead)
+                    if (responseData == null || responseData.Length == 0)
                     {
-                        ProcessLogResponse(_logger, response);
+                        throw new QcdmManagerException(Strings.QcdmInvalidResponse);
                     }
 
-                    --counter;
-                    if (counter <= 0)
+                    if (IsResponse(data, responseData))
+                    {
+                        response = CreateResponse(responseData) ??
+                                   throw new QcdmManagerException(Strings.QcdmInvalidResponse);
+                        break;
+                    }
+
+                    ProcessOtherData(responseData);
+                    if (time.ElapsedMilliseconds > RxTimeout)
                     {
                         throw new QcdmManagerException(Strings.QcdmManyLogLines);
                     }
                 }
+
                 return true;
             }
             catch (HdlcEncoderException ex)
@@ -723,6 +758,41 @@ namespace EfsTools.Qualcomm
                     return false;
                 }
                 throw;
+            }
+        }
+
+        private static bool IsResponse(byte[] request, byte[] response)
+        {
+            switch ((QcdmCommand) response[0])
+            {
+                case QcdmCommand.BadCmd:
+                case QcdmCommand.BadParm:
+                case QcdmCommand.BadLen:
+                case QcdmCommand.BadMode:
+                case QcdmCommand.BadSpcMode:
+                    return true;
+                case QcdmCommand.SubsysCmd:
+                    // The subsystem and its command follow, so a late answer to another command is recognized.
+                    return request.Length >= 4 && response.AsSpan().StartsWith(request.AsSpan(0, 4));
+                case QcdmCommand.NvRead:
+                case QcdmCommand.NvWrite:
+                    // The item number follows.
+                    return response.AsSpan().StartsWith(request.AsSpan(0, 3));
+                default:
+                    return response[0] == request[0];
+            }
+        }
+
+        /// <summary>Handles logs and late answers that arrive before the answer to the current command.</summary>
+        private void ProcessOtherData(byte[] data)
+        {
+            try
+            {
+                ProcessLogResponse(_logger, QcdmCommandResponseFactory.CommandResponse((QcdmCommand) data[0], data));
+            }
+            catch (QcdmManagerException)
+            {
+                // Data of an unknown kind does not concern the current command.
             }
         }
 
@@ -768,7 +838,7 @@ namespace EfsTools.Qualcomm
 
             if (message != null)
             {
-                throw new QcdmManagerException(message);
+                throw new QcdmCommandRejectedException(message);
             }
         }
 

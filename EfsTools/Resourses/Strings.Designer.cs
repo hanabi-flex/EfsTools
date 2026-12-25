@@ -1211,5 +1211,86 @@ namespace EfsTools.Resourses {
                 return ResourceManager.GetString("WebDavWarningPathNotFoundFormat", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Error on verify file &apos;{0}&apos;. {1}.
+        /// </summary>
+        internal static string QcdmErrorOnVerifyFormat {
+            get {
+                return ResourceManager.GetString("QcdmErrorOnVerifyFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Device reported {0} written bytes for a block of {1} bytes.
+        /// </summary>
+        internal static string QcdmInvalidWrittenSizeFormat {
+            get {
+                return ResourceManager.GetString("QcdmInvalidWrittenSizeFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NV item {0} was not written. {1}.
+        /// </summary>
+        internal static string QcdmNvItemNotWrittenFormat {
+            get {
+                return ResourceManager.GetString("QcdmNvItemNotWrittenFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status {0}.
+        /// </summary>
+        internal static string QcdmNvStatusFormat {
+            get {
+                return ResourceManager.GetString("QcdmNvStatusFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to File &apos;{0}&apos; differs after upload. Expected {1} bytes, read {2} bytes, first difference at {3}.
+        /// </summary>
+        internal static string QcdmVerifyDifferentFormat {
+            get {
+                return ResourceManager.GetString("QcdmVerifyDifferentFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verifying uploaded files ....
+        /// </summary>
+        internal static string QcdmVerifying {
+            get {
+                return ResourceManager.GetString("QcdmVerifying", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NV item {0} differs after upload.
+        /// </summary>
+        internal static string QcdmVerifyNvDifferentFormat {
+            get {
+                return ResourceManager.GetString("QcdmVerifyNvDifferentFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NV item {0} could not be read back.
+        /// </summary>
+        internal static string QcdmVerifyNvUnreadableFormat {
+            get {
+                return ResourceManager.GetString("QcdmVerifyNvUnreadableFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Verified {0} files, {1} different.
+        /// </summary>
+        internal static string QcdmVerifyResultFormat {
+            get {
+                return ResourceManager.GetString("QcdmVerifyResultFormat", resourceCulture);
+            }
+        }
     }
 }

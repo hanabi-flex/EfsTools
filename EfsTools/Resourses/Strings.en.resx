@@ -501,4 +501,31 @@
   <data name="WebDavWarningPathNotFoundFormat" xml:space="preserve">
     <value>Path "{0}" not found</value>
   </data>
+  <data name="QcdmErrorOnVerifyFormat" xml:space="preserve">
+    <value>Error on verify file '{0}'. {1}</value>
+  </data>
+  <data name="QcdmInvalidWrittenSizeFormat" xml:space="preserve">
+    <value>Device reported {0} written bytes for a block of {1} bytes</value>
+  </data>
+  <data name="QcdmNvItemNotWrittenFormat" xml:space="preserve">
+    <value>NV item {0} was not written. {1}</value>
+  </data>
+  <data name="QcdmNvStatusFormat" xml:space="preserve">
+    <value>Status {0}</value>
+  </data>
+  <data name="QcdmVerifyDifferentFormat" xml:space="preserve">
+    <value>File '{0}' differs after upload. Expected {1} bytes, read {2} bytes, first difference at {3}</value>
+  </data>
+  <data name="QcdmVerifying" xml:space="preserve">
+    <value>Verifying uploaded files ...</value>
+  </data>
+  <data name="QcdmVerifyNvDifferentFormat" xml:space="preserve">
+    <value>NV item {0} differs after upload</value>
+  </data>
+  <data name="QcdmVerifyNvUnreadableFormat" xml:space="preserve">
+    <value>NV item {0} could not be read back</value>
+  </data>
+  <data name="QcdmVerifyResultFormat" xml:space="preserve">
+    <value>Verified {0} files, {1} different</value>
+  </data>
 </root>

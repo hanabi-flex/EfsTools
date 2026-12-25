@@ -225,8 +225,9 @@ namespace EfsTools
             }
         }
 
-        public void EfsUploadDirectory(string computerPath, string efsPath, bool createItemFilesAsDefault,
-            bool processNvItems)
+        /// <returns>The number of files that differ after the upload. Always 0 without verification.</returns>
+        public int EfsUploadDirectory(string computerPath, string efsPath, bool createItemFilesAsDefault,
+            bool processNvItems, bool verify)
         {
             if (!string.IsNullOrEmpty(efsPath) && !string.IsNullOrEmpty(computerPath))
             {
@@ -238,14 +239,26 @@ namespace EfsTools
                     using (var manager = OpenQcdmManager())
                     {
                         var path2 = PathUtils.FixUnixPath(efsPath);
-                        FileUtils.PhoneUploadDirectory(manager, path1, path2, createItemFilesAsDefault, _logger);
-                        if (processNvItems)
-                        {
-                            NvItemUtils.PhoneUploadNvItems(manager, path1, _logger);
-                        }
+                        return UploadDirectory(manager, path1, path2, createItemFilesAsDefault, processNvItems, verify,
+                            _logger);
                     }
                 }
             }
+
+            return 0;
+        }
+
+        /// <returns>The number of files that differ after the upload. Always 0 without verification.</returns>
+        internal static int UploadDirectory(QcdmManager manager, string computerPath, string efsPath,
+            bool createItemFilesAsDefault, bool processNvItems, bool verify, Logger logger)
+        {
+            FileUtils.PhoneUploadDirectory(manager, computerPath, efsPath, createItemFilesAsDefault, logger);
+            if (processNvItems)
+            {
+                NvItemUtils.PhoneUploadNvItems(manager, computerPath, logger);
+            }
+
+            return verify ? new UploadVerifier(manager, logger).Verify(computerPath, efsPath, processNvItems) : 0;
         }
 
         public void EfsCreateDirectory(string path, bool recursive)

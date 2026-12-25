@@ -9,9 +9,14 @@ namespace EfsTools
 {
     internal class Program
     {
-        private static void Main(string[] args)
+        private const int Success = 0;
+        private const int Failure = 1;
+        private const int VerificationMismatch = 2;
+
+        private static int Main(string[] args)
         {
-            
+            var isParsed = true;
+            var differentCount = 0;
             Logger logger = null;
             try
             {
@@ -59,8 +64,9 @@ namespace EfsTools
                     cmd.WithParsed<EfsDownloadDirectoryOptions>(opts =>
                         tools.EfsDownloadDirectory(opts.InEfsPath, opts.OutComputerPath, opts.NoExtraData,
                             opts.ProcessNvItems));
-                    cmd.WithParsed<EfsUploadDirectoryOptions>(opts => tools.EfsUploadDirectory(opts.InComputerPath,
-                        opts.OutEfsPath, opts.CreateItemFilesAsDefault, opts.ProcessNvItems));
+                    cmd.WithParsed<EfsUploadDirectoryOptions>(opts => differentCount = tools.EfsUploadDirectory(
+                        opts.InComputerPath, opts.OutEfsPath, opts.CreateItemFilesAsDefault, opts.ProcessNvItems,
+                        opts.Verify));
                     cmd.WithParsed<EfsFixFileNamesOptions>(opts => tools.EfsFixFileNames(opts.EfsPath));
                     cmd.WithParsed<EfsCreateDirectoryOptions>(opts =>
                         tools.EfsCreateDirectory(opts.Path, !opts.NoRecursive));
@@ -80,13 +86,26 @@ namespace EfsTools
                         tools.GetLog(opts.MessageMask, opts.LogMask, opts.Verbose));
                     cmd.WithParsed<StartWebDavServerOptions>(opts =>
                         tools.StartWebDavServer(opts.Port, opts.LogLevel, opts.ReadOnly != 0));
-                    cmd.WithNotParsed(errors => { });
+                    cmd.WithNotParsed(errors => isParsed = errors.IsHelp() || errors.IsVersion());
                 }
             }
             catch (Exception ex)
             {
                 logger?.LogError(Strings.CriticalErrorFormat, ex.Message);
+                return Failure;
             }
+
+            return GetExitCode(!isParsed || logger.HasErrors, differentCount);
+        }
+
+        internal static int GetExitCode(bool hasErrors, int differentCount)
+        {
+            if (hasErrors)
+            {
+                return Failure;
+            }
+
+            return differentCount > 0 ? VerificationMismatch : Success;
         }
     }
 }

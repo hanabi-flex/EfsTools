@@ -66,8 +66,8 @@ namespace EfsTools.Utils
                 var buf = _stream.GetBuffer();
                 var data = new byte[_stream.Position];
                 Array.Copy(buf, 0, data, 0, _stream.Position);
+                _closed = true; // a rejected write must not be sent again on dispose
                 _manager.Efs.PutItemFile(_path, flags, _permission, data);
-                _closed = true;
             }
         }
 

@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFrameworks>net8.0</TargetFrameworks>
+    <TargetFramework>net10.0</TargetFramework>
 	<LangVersion>latest</LangVersion>
 	<Title>EfsTools</Title>
 	<Description>EFS Tools Application</Description>
-    <Version>0.14.0.14</Version>
+    <Version>0.14.1</Version>
     <Copyright>Copyright (c) JohnBel 2021  (http://johnbel.github.io/)</Copyright>
     <Company>JohnBel</Company>
 	<Nullable>disable</Nullable>
@@ -19,14 +19,15 @@
     <PackageReference Include="BinarySerializer" Version="8.6.4.1" />
     <PackageReference Include="CommandLineParser" Version="2.9.1" />
     <PackageReference Include="ELFSharp" Version="2.17.3" />
-    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.0-preview.6.25358.103" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Xml" Version="10.0.0-preview.6.25358.103" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Xml" Version="10.0.16" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="NWebDav.Server" Version="0.1.36" />
     <PackageReference Include="NWebDav.Server.HttpListener" Version="0.1.36" />
     <PackageReference Include="SerialPortStreamCore" Version="2.1.0" />
-    <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="EfsTools.Tests" />
   </ItemGroup>
   <ItemGroup>
     <Compile Update="Resourses\Strings.Designer.cs">

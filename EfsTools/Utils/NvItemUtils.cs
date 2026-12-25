@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using EfsTools.Items;
 using EfsTools.Qualcomm;
+using EfsTools.Qualcomm.QcdmCommands;
 using EfsTools.Qualcomm.QcdmCommands.Responses.Efs;
 using EfsTools.Resourses;
 using Newtonsoft.Json;
@@ -153,11 +154,19 @@ namespace EfsTools.Utils
                             ItemsBinarySerializer.Serialize(item.Value, memoryStream);
                             memoryStream.Flush();
                             memoryStream.Position = 0;
-                            using (var stream = NvOpenWrite(manager, (ushort)nvItemIdAttribute.Id))
+                            try
                             {
-                                StreamUtils.Copy(memoryStream, stream);
-                                stream.Flush();
-                                stream.Close();
+                                using (var stream = NvOpenWrite(manager, (ushort)nvItemIdAttribute.Id))
+                                {
+                                    StreamUtils.Copy(memoryStream, stream);
+                                    stream.Flush();
+                                    stream.Close();
+                                }
+                            }
+                            catch (QcdmCommandRejectedException e)
+                            {
+                                logger.LogWarning(string.Format(Strings.QcdmNvItemNotWrittenFormat,
+                                    nvItemIdAttribute.Id, e.Message));
                             }
                             memoryStream.Close();
                         }
@@ -171,25 +180,32 @@ namespace EfsTools.Utils
                         logger.LogInfo(string.Format(Strings.QcdmProcessingFormat, fileAttribute.Path));
                     }
 
-                    if (efs.FileExists(path))
+                    try
                     {
-                        efs.DeleteFile(path);
-                    }
-
-                    using (var memoryStream = new MemoryStream())
-                    {
-                        ItemsBinarySerializer.Serialize(item.Value, memoryStream);
-                        memoryStream.Flush();
-                        memoryStream.Position = 0;
-                        using (var stream = fileAttribute.IsItemFile
-                        ? FileUtils.PhoneItemCreateWrite(manager, path, fileAttribute.Permissions, logger)
-                        : FileUtils.PhoneCreateWrite(manager, path, fileAttribute.Permissions, logger))
+                        if (efs.FileExists(path))
                         {
-                            StreamUtils.Copy(memoryStream, stream);
-                            stream.Flush();
-                            stream.Close();
+                            efs.DeleteFile(path);
                         }
-                        memoryStream.Close();
+
+                        using (var memoryStream = new MemoryStream())
+                        {
+                            ItemsBinarySerializer.Serialize(item.Value, memoryStream);
+                            memoryStream.Flush();
+                            memoryStream.Position = 0;
+                            using (var stream = fileAttribute.IsItemFile
+                            ? FileUtils.PhoneItemCreateWrite(manager, path, fileAttribute.Permissions, logger)
+                            : FileUtils.PhoneCreateWrite(manager, path, fileAttribute.Permissions, logger))
+                            {
+                                StreamUtils.Copy(memoryStream, stream);
+                                stream.Flush();
+                                stream.Close();
+                            }
+                            memoryStream.Close();
+                        }
+                    }
+                    catch (Exception e) when (e is QcdmCommandRejectedException || e is QcdmEfsException)
+                    {
+                        logger.LogError(string.Format(Strings.QcdmErrorOnUploadFormat, path, e.Message));
                     }
                 }
             }
@@ -464,8 +480,15 @@ namespace EfsTools.Utils
                     }
                 }
             }
-            catch
+            catch (QcdmCommandRejectedException e)
             {
+                // Some modems do not accept every item, so this is reported but does not fail the upload.
+                logger.LogWarning(string.Format(Strings.QcdmNvItemNotWrittenFormat, nvItemId, e.Message));
+            }
+            catch (Exception e)
+            {
+                logger.LogError(string.Format(Strings.QcdmErrorOnUploadFormat, $"NvItem__{nvItemId:00000000}",
+                    e.Message));
             }
         }
 

@@ -4,11 +4,13 @@ namespace EfsTools
 {
     internal class Logger
     {
+        public bool HasErrors { get; private set; }
+
         public void LogInfo(string format, params object[] args)
         {
             //var oldColor = Console.ForegroundColor;
             //Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine(format, args);
+            WriteLine(format, args);
             //Console.ForegroundColor = oldColor;
         }
 
@@ -16,16 +18,23 @@ namespace EfsTools
         {
             var oldColor = Console.ForegroundColor;
             Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine(format, args);
+            WriteLine(format, args);
             Console.ForegroundColor = oldColor;
         }
 
         public void LogError(string format, params object[] args)
         {
+            HasErrors = true;
             var oldColor = Console.ForegroundColor;
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine(format, args);
+            WriteLine(format, args);
             Console.ForegroundColor = oldColor;
+        }
+
+        private static void WriteLine(string format, object[] args)
+        {
+            // Messages without arguments are already formatted and may contain braces.
+            Console.WriteLine(args.Length == 0 ? format : string.Format(format, args));
         }
     }
 }
