@@ -34,7 +34,7 @@ Qualcomm 모뎀의 파일 시스템(EFS)을 읽고 쓰는 명령줄 프로그램
 이 포크는 실행 파일을 따로 배포하지 않습니다. 소스를 받아 빌드합니다.
 
 ```
-git clone -b fix-split-writes https://github.com/hanabi-flex/EfsTools.git
+git clone https://github.com/hanabi-flex/EfsTools.git
 cd EfsTools
 dotnet publish EfsTools/EfsTools.csproj -c Release -o publish
 ```
