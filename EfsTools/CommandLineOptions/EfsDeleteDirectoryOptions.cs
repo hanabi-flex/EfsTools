@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("deleteDirectory", HelpText = "Delete EFS directory")]
-    internal class EfsDeleteDirectoryOptions
+    internal class EfsDeleteDirectoryOptions : DeviceOptions
     {
         [Option('p', "path", Required = true, HelpText = "Directory path")]
         public string Path { get; set; }

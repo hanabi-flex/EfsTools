@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("efsInfo", HelpText = "Get EFS information")]
-    internal class GetEfsInfoOptions
+    internal class GetEfsInfoOptions : DeviceOptions
     {
     }
 }

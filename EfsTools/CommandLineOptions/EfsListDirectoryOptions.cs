@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("listDirectory", HelpText = "List EFS directory")]
-    internal class EfsListDirectoryOptions
+    internal class EfsListDirectoryOptions : DeviceOptions
     {
         [Option('p', "path", Required = true, HelpText = "Directory path")]
         public string Path { get; set; }

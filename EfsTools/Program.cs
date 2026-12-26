@@ -55,6 +55,7 @@ namespace EfsTools
                         typeof(GetLogsOptions)
                     );
 
+                    cmd.WithParsed<DeviceOptions>(opts => tools.SerialPort = opts.SerialPort);
                     cmd.WithParsed<GetTargetInfoOptions>(opts => tools.GetTargetInfo());
                     cmd.WithParsed<GetEfsInfoOptions>(opts => tools.GetEfsInfo());
                     cmd.WithParsed<EfsReadFileOptions>(opts =>

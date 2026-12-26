@@ -4,7 +4,7 @@ using EfsTools.Layouts;
 namespace EfsTools.CommandLineOptions
 {
     [Verb("readFile", HelpText = "Read EFS file")]
-    internal class EfsReadFileOptions
+    internal class EfsReadFileOptions : DeviceOptions
     {
         private Layout _outComputerFilePathLayout;
 

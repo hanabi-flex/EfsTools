@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("getLog", HelpText = "Get log")]
-    internal class GetLogsOptions
+    internal class GetLogsOptions : DeviceOptions
     {
         [Option('m', "messageMask", Required = false, HelpText = "Message packets mask")]
         public string MessageMask { get; set; }

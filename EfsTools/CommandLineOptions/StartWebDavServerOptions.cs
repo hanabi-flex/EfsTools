@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("webDavServer", HelpText = "Start WebDAV server")]
-    internal class StartWebDavServerOptions
+    internal class StartWebDavServerOptions : DeviceOptions
     {
         [Option('p', "port", Required = true, HelpText = "Port number")]
         public int Port { get; set; }

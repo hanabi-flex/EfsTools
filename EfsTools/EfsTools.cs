@@ -31,12 +31,15 @@ namespace EfsTools
         public EfsTools(Logger logger)
         {
             var builder = new ConfigurationBuilder();
-            var module = Assembly.GetCallingAssembly().ManifestModule;
+            var module = Assembly.GetExecutingAssembly().ManifestModule;
             var modulePath = $"{module.FullyQualifiedName}.config";
             _configurationRoot = builder.AddXmlFile(modulePath, false, false).Build();
             _config = new EfsToolsConfigurationSection(_configurationRoot);
             _logger = logger;
         }
+
+        /// <summary>The port to use instead of the one in the configuration file.</summary>
+        public string SerialPort { get; set; }
 
         public void GetTargetInfo()
         {
@@ -446,8 +449,7 @@ namespace EfsTools
 
         private QcdmManager OpenQcdmManager()
         {
-            var manager = new QcdmManager(_config.Port, _config.Baudrate, 7000, 
-                _config.HdlcSendControlChar, _config.IgnoreUnsupportedCommands, _logger);
+            var manager = CreateQcdmManager();
             if (_config.Port != manager.PortName)
             {
                 _logger.LogInfo(Strings.QcdmUseComPortFormat, manager.PortName);
@@ -459,6 +461,13 @@ namespace EfsTools
             manager.DisableLogs();
             manager.DisableMessages();
             return manager;
+        }
+
+        internal QcdmManager CreateQcdmManager()
+        {
+            var port = string.IsNullOrEmpty(SerialPort) ? _config.Port : SerialPort;
+            return new QcdmManager(port, _config.Baudrate, 7000,
+                _config.HdlcSendControlChar, _config.IgnoreUnsupportedCommands, _logger);
         }
     }
 }

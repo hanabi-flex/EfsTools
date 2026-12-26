@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("renameFile", HelpText = "Rename (move) EFS file")]
-    internal class EfsRenameFileOptions
+    internal class EfsRenameFileOptions : DeviceOptions
     {
         [Option('p', "efsFilePath", Required = true, HelpText = "EFS file path")]
         public string EfsFilePath { get; set; }

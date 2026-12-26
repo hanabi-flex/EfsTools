@@ -3,7 +3,7 @@
 namespace EfsTools.CommandLineOptions
 {
     [Verb("createDirectory", HelpText = "Create EFS directory")]
-    internal class EfsCreateDirectoryOptions
+    internal class EfsCreateDirectoryOptions : DeviceOptions
     {
         [Option('p', "path", Required = true, HelpText = "Directory path")]
         public string Path { get; set; }

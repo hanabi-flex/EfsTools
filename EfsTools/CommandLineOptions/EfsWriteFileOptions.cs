@@ -4,7 +4,7 @@ using EfsTools.Layouts;
 namespace EfsTools.CommandLineOptions
 {
     [Verb("writeFile", HelpText = "Write EFS file")]
-    internal class EfsWriteFileOptions
+    internal class EfsWriteFileOptions : DeviceOptions
     {
         private Layout _inComputerFilePathLayout;
 

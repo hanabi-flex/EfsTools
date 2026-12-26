@@ -4,7 +4,7 @@ using EfsTools.Layouts;
 namespace EfsTools.CommandLineOptions
 {
     [Verb("downloadDirectory", HelpText = "Download EFS directory to computer")]
-    internal class EfsDownloadDirectoryOptions
+    internal class EfsDownloadDirectoryOptions : DeviceOptions
     {
         private Layout _outComputerPathLayout;
 

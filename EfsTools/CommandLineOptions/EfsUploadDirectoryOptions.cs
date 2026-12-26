@@ -4,7 +4,7 @@ using EfsTools.Layouts;
 namespace EfsTools.CommandLineOptions
 {
     [Verb("uploadDirectory", HelpText = "Upload directory from computer to EFS")]
-    internal class EfsUploadDirectoryOptions
+    internal class EfsUploadDirectoryOptions : DeviceOptions
     {
         private Layout _inComputerPathLayout;
 

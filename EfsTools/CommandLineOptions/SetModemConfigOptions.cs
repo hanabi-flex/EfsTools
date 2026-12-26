@@ -4,7 +4,7 @@ using EfsTools.Layouts;
 namespace EfsTools.CommandLineOptions
 {
     [Verb("setModemConfig", HelpText = "Set modem configuration")]
-    internal class SetModemConfigOptions
+    internal class SetModemConfigOptions : DeviceOptions
     {
         private Layout _outComputerFilePathLayout;
 
