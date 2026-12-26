@@ -4,7 +4,6 @@ using EfsTools.CommandLineOptions;
 
 namespace EfsTools.Tests;
 
-/// <summary>The port is only chosen, never opened: the computer may have a real one.</summary>
 [TestClass]
 public sealed class SerialPortTests
 {
@@ -15,15 +14,37 @@ public sealed class SerialPortTests
     }
 
     [TestMethod]
-    [DataRow("COM_TEST", "COM_TEST")]
-    [DataRow("COM7", null)]
-    [DataRow("COM7", "")]
-    public void OptionComesBeforeTheConfiguration(string expected, string? option)
+    [DataRow("COM_TEST")]
+    [DataRow("auto")]
+    public void OptionComesBeforeTheConfiguration(string port)
     {
-        var tools = new EfsTools(new Logger()) { SerialPort = option };
-        using var manager = tools.CreateQcdmManager();
-        Assert.AreEqual(expected, manager.PortName);
-        Assert.IsFalse(manager.IsOpen);
+        var tools = new EfsTools(new Logger());
+        var configured = tools.GetRequestedPort();
+        Assert.IsFalse(string.IsNullOrEmpty(configured));
+        Assert.AreNotEqual("COM_TEST", configured);
+
+        tools.SerialPort = port;
+        Assert.AreEqual(port, tools.GetRequestedPort());
+    }
+
+    [TestMethod]
+    [DataRow("targetInfo", "--serialPort")]
+    [DataRow("targetInfo", "--serialPort", "")]
+    [DataRow("targetInfo", "--serialPort", " ")]
+    [DataRow("targetInfo", "--serialPort=")]
+    public void OptionWithoutAValueIsAnError(params string[] arguments)
+    {
+        using var parser = new Parser();
+        parser.ParseArguments<GetTargetInfoOptions, GetEfsInfoOptions>(arguments).WithParsed<DeviceOptions>(options =>
+            Assert.ThrowsExactly<ArgumentException>(() => Program.GetSerialPort(arguments, options)));
+    }
+
+    [TestMethod]
+    public void OptionIsNotRequired()
+    {
+        Assert.IsNull(Program.GetSerialPort(["targetInfo"], new GetTargetInfoOptions()));
+        Assert.AreEqual("COM4", Program.GetSerialPort(["targetInfo", "--serialPort=COM4"],
+            new GetTargetInfoOptions { SerialPort = "COM4" }));
     }
 
     [TestMethod]

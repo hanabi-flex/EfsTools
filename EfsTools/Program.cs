@@ -55,7 +55,7 @@ namespace EfsTools
                         typeof(GetLogsOptions)
                     );
 
-                    cmd.WithParsed<DeviceOptions>(opts => tools.SerialPort = opts.SerialPort);
+                    cmd.WithParsed<DeviceOptions>(opts => tools.SerialPort = GetSerialPort(args, opts));
                     cmd.WithParsed<GetTargetInfoOptions>(opts => tools.GetTargetInfo());
                     cmd.WithParsed<GetEfsInfoOptions>(opts => tools.GetEfsInfo());
                     cmd.WithParsed<EfsReadFileOptions>(opts =>
@@ -99,6 +99,21 @@ namespace EfsTools
             }
 
             return GetExitCode(!isParsed || logger.HasErrors, differentCount);
+        }
+
+        /// <summary>
+        /// The parser accepts the option without a value. The port in the configuration file could then be written to
+        /// although another one was meant.
+        /// </summary>
+        internal static string GetSerialPort(string[] args, DeviceOptions options)
+        {
+            var isGiven = options.SerialPort != null || Array.IndexOf(args, "--serialPort") >= 0;
+            if (isGiven && string.IsNullOrWhiteSpace(options.SerialPort))
+            {
+                throw new ArgumentException("--serialPort needs the name of a port");
+            }
+
+            return options.SerialPort;
         }
 
         internal static int GetExitCode(bool hasErrors, int differentCount)

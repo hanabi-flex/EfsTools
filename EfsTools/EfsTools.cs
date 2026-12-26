@@ -449,8 +449,9 @@ namespace EfsTools
 
         private QcdmManager OpenQcdmManager()
         {
-            var manager = CreateQcdmManager();
-            if (_config.Port != manager.PortName)
+            var manager = new QcdmManager(GetRequestedPort(), _config.Baudrate, 7000,
+                _config.HdlcSendControlChar, _config.IgnoreUnsupportedCommands, _logger);
+            if (SerialPort != null || _config.Port != manager.PortName)
             {
                 _logger.LogInfo(Strings.QcdmUseComPortFormat, manager.PortName);
             }
@@ -463,11 +464,9 @@ namespace EfsTools
             return manager;
         }
 
-        internal QcdmManager CreateQcdmManager()
+        internal string GetRequestedPort()
         {
-            var port = string.IsNullOrEmpty(SerialPort) ? _config.Port : SerialPort;
-            return new QcdmManager(port, _config.Baudrate, 7000,
-                _config.HdlcSendControlChar, _config.IgnoreUnsupportedCommands, _logger);
+            return SerialPort ?? _config.Port;
         }
     }
 }
