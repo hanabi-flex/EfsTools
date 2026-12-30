@@ -1,6 +1,6 @@
 # EfsTools
 
-[Русский](README.ru.md)
+[English](README.en.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
 
 Qualcomm 모뎀의 파일 시스템(EFS)을 읽고 쓰는 명령줄 프로그램입니다. 컴퓨터에서 실행하며, 연결된 기기와 진단(DIAG) 포트로 통신합니다.
 
@@ -23,15 +23,27 @@ Qualcomm 모뎀의 파일 시스템(EFS)을 읽고 쓰는 명령줄 프로그램
 ## 필요한 것
 
 - [.NET 10을 지원하는](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) Windows 또는 Linux
-- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). 이 포크는 직접 빌드해야 하므로 SDK가 필요합니다. 빌드한 프로그램을 다른 컴퓨터에서 실행만 할 때는 런타임이면 됩니다.
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). 소스를 직접 빌드할 때만 필요합니다. 빌드한 프로그램을 다른 컴퓨터에서 실행만 할 때는 런타임이면 됩니다. [내려받은 Windows용 빌드](#내려받기)에는 .NET이 들어 있어 둘 다 필요 없습니다.
 - 진단 포트가 열린 Qualcomm 기기. Windows에서는 Qualcomm USB 드라이버도 필요합니다.
 - Linux에서는 직렬 포트 라이브러리 `libnserial.so.1`. 프로그램에 들어 있지 않으므로 [SerialPortStream](https://github.com/jcurl/SerialPortStream)의 안내에 따라 따로 설치합니다.
 
 포크에서 고친 내용은 Linux에서 시험하지 않았습니다. 원본부터 컴퓨터의 경로를 Windows 방식(`\`)으로 만드는 곳이 있어 `extractMbn`, `getModemConfig -i`, `setModemConfig -o`는 Linux에서 제대로 작동하지 않을 수 있습니다. `downloadDirectory`와 `uploadDirectory`에는 컴퓨터의 폴더를 `/`로 끝나게 적으세요.
 
+## 내려받기
+
+Windows x64용으로 빌드한 파일은 [Releases](https://github.com/hanabi-flex/EfsTools/releases) 페이지에 있습니다. .NET이 들어 있어 따로 설치하지 않아도 됩니다. ZIP의 압축을 풀고 그 안의 폴더에서 실행하세요.
+
+PowerShell에서 받은 파일의 SHA-256을 확인할 수 있습니다. 나온 값이 함께 올린 `.sha256.txt` 파일의 값과 같아야 합니다. 대소문자는 달라도 됩니다.
+
+```
+Get-FileHash .\EfsTools-0.15-win-x64.zip
+```
+
+프로그램에 디지털 서명이 없어 처음 실행할 때 Windows의 SmartScreen 경고가 나올 수 있습니다.
+
 ## 빌드
 
-이 포크는 실행 파일을 따로 배포하지 않습니다. 소스를 받아 빌드합니다.
+Linux에서 쓰거나 프로그램을 고치려면 소스를 받아 빌드합니다.
 
 ```
 git clone https://github.com/hanabi-flex/EfsTools.git
@@ -39,7 +51,7 @@ cd EfsTools
 dotnet publish EfsTools/EfsTools.csproj -c Release -o publish
 ```
 
-`publish` 폴더에 프로그램이 만들어집니다. `cd publish`로 이동해 실행하세요. 아래 예의 `EfsTools.exe`는 Windows의 명령 프롬프트 기준이며, PowerShell에서는 `.\EfsTools.exe`, Linux에서는 `./EfsTools`로 적습니다.
+`publish` 폴더에 프로그램이 만들어집니다. `cd publish`로 이동해 실행하세요.
 
 자동 시험은 기기 없이 실행됩니다.
 
@@ -73,6 +85,8 @@ EfsTools.exe targetInfo --serialPort COM4
 ```
 EfsTools.exe <명령> [옵션]
 ```
+
+이 문서의 `EfsTools.exe`는 Windows의 명령 프롬프트 기준입니다. PowerShell에서는 `.\EfsTools.exe`, Linux에서는 `./EfsTools`로 적습니다.
 
 EFS의 경로는 `/`로 시작합니다. 명령의 모든 옵션은 `EfsTools.exe help <명령>`으로 볼 수 있습니다.
 
@@ -170,12 +184,14 @@ Windows에서 포트가 사용 중이라는 오류(170)가 나면 0.5초 간격�
 
 [MIT 라이선스](License.md)로 배포합니다. 원본의 저작권은 JohnBel에게 있습니다.
 
+Windows용 빌드에 들어 있는 .NET과 라이브러리의 라이선스는 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt)에 있습니다. 일부 Microsoft 파일에는 [Microsoft .NET Library License](licenses/DotNet-Library-LICENSE.txt)가 적용되며, 빌드를 쓰거나 다시 배포하면 이 조건에도 동의하는 것입니다.
+
 사용한 라이브러리와 참고한 프로젝트:
 
 - [Command Line Parser](https://github.com/commandlineparser/commandline): Copyright (c) 2005 - 2015 Giacomo Stelluti Scala & Contributors
 - [NWebDav](https://github.com/ramondeklein/nwebdav): Copyright (c) 2018 Ramon de Klein
 - [Newtonsoft.Json](https://www.newtonsoft.com/json): Copyright (c) 2007 James Newton-King
-- [ELFSharp](http://elfsharp.hellsgate.pl): Copyright (c) Konrad Kruczyński, Piotr Zierhoffer, Łukasz Kucharski, Bastian Eicher, Cameron, Fox, Frederik Carlier, Everett Maus
+- [ELFSharp](https://elfsharp.it/): Copyright (c) Konrad Kruczyński, Piotr Zierhoffer, Łukasz Kucharski, Bastian Eicher, Cameron, Fox, Frederik Carlier, Everett Maus
 - [libopenpst](https://github.com/openpst/libopenpst): Qualcomm 모뎀과 통신하는 프로토콜을 참고했습니다. Copyright (c) Gassan Idriss
 
 원본 개발자의 사이트: [JohnBel](http://johnbel.github.io/)

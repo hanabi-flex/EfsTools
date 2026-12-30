@@ -1,0 +1,241 @@
+EfsTools 0.15 - third-party notices
+
+EfsTools is distributed under the MIT License (License.md). The Windows x64
+build on the Releases page also contains the software listed below. Each item
+has its own license, which is not changed by the license of EfsTools. Paths are
+relative to the folder of this file.
+
+A few files are under the Microsoft .NET Library License (sections 1 and 2). By
+using or redistributing the Windows x64 build you also agree to these terms for
+those files.
+
+한국어: Releases 페이지의 Windows x64용 빌드에 함께 들어 있는 다른 소프트웨어의
+라이선스입니다. 각 항목에는 그 항목의 라이선스가 적용됩니다. 이 빌드를 쓰거나
+다시 배포하면 일부 파일에 적용되는 Microsoft .NET Library License에도 동의하는
+것입니다.
+
+
+================================================================================
+1. .NET Runtime
+================================================================================
+
+.NET Runtime 10.0.16, including the program host (EfsTools.exe)
+  Copyright (c) .NET Foundation and Contributors
+  All rights reserved.
+  Source: https://github.com/dotnet/dotnet
+  License: MIT (section 3), except the two files below
+  Notices: licenses/DotNet-THIRD-PARTY-NOTICES.txt
+
+coreclr.dll and Microsoft.DiaSymReader.Native.amd64.dll
+  Copyright (c) Microsoft Corporation. All rights reserved.
+  License: Microsoft .NET Library License, licenses/DotNet-Library-LICENSE.txt
+  This is the text in the source of .NET 10.0.16. Microsoft also publishes the
+  license, in a different wording, at
+  https://dotnet.microsoft.com/dotnet_library_license.htm
+  Which files it covers:
+  https://github.com/dotnet/core/blob/main/license-information-windows.md
+
+
+================================================================================
+2. Libraries
+================================================================================
+
+BinarySerializer 8.6.4.1 (BinarySerializer.dll)
+  Copyright (c) 2018 Jeff Haynes
+  https://github.com/jefffhaynes/BinarySerializer
+  License: MIT (section 3)
+
+CommandLineParser 2.9.1 (CommandLine.dll)
+  Copyright (c) 2005 - 2015 Giacomo Stelluti Scala & Contributors
+  https://github.com/commandlineparser/commandline
+  License: MIT (section 3)
+
+ELFSharp 2.17.3 (ELFSharp.dll)
+  Copyright (c) 2011 Konrad Kruczyński and other contributors
+  http://elfsharp.it/
+  License: MIT (section 3)
+  Contains ELF machine constants from the LLVM projects, LLVM Release License
+  (section 4).
+
+Json.NET 13.0.3 (Newtonsoft.Json.dll)
+  Copyright (c) 2007 James Newton-King
+  https://www.newtonsoft.com/json
+  License: MIT (section 3)
+
+NWebDav.Server 0.1.36 and NWebDav.Server.HttpListener 0.1.36
+  Copyright (c) 2018 Ramon de Klein
+  https://github.com/ramondeklein/nwebdav
+  License: MIT (section 3)
+
+.NET libraries 10.0.16
+    Microsoft.Extensions.Configuration
+    Microsoft.Extensions.Configuration.Abstractions
+    Microsoft.Extensions.Configuration.FileExtensions
+    Microsoft.Extensions.Configuration.Xml
+    Microsoft.Extensions.FileProviders.Abstractions
+    Microsoft.Extensions.FileProviders.Physical
+    Microsoft.Extensions.FileSystemGlobbing
+    Microsoft.Extensions.Primitives
+    System.Security.Cryptography.Pkcs
+    System.Security.Cryptography.Xml
+  Copyright (c) .NET Foundation and Contributors
+  All rights reserved.
+  Source: https://github.com/dotnet/dotnet
+  License: MIT (section 3)
+  Notices: licenses/DotNet-THIRD-PARTY-NOTICES.txt
+
+.NET libraries 1.1.0
+    Microsoft.Extensions.DependencyInjection.Abstractions
+    Microsoft.Extensions.Logging
+    Microsoft.Extensions.Logging.Abstractions
+  Copyright (c) Microsoft Corporation
+  License: Microsoft .NET Library License, licenses/DotNet-Library-LICENSE.txt
+  The packages only link to the license
+  (http://www.microsoft.com/web/webpi/eula/net_library_eula_enu.htm), and that
+  page no longer shows it. The file above is the text used by .NET 10.0.16.
+
+SerialPortStreamCore 2.1.0 (SerialPortStreamCore.dll)
+  Authors: Jason Curl, Jaime Olivares
+  License: Microsoft Public License (section 5)
+  The package states no license, and the project page it links to no longer
+  exists. The package describes itself as a fork of
+  https://github.com/jcurl/SerialPortStream, so the license of that original
+  project is given here.
+
+
+================================================================================
+3. MIT License
+================================================================================
+
+This text applies to the items marked MIT above, together with their copyright
+notices.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+================================================================================
+4. LLVM Release License (ELF machine constants in ELFSharp)
+================================================================================
+
+University of Illinois/NCSA
+Open Source License
+
+Copyright (c) 2003-2010 University of Illinois at Urbana-Champaign.
+All rights reserved.
+
+Developed by:
+
+    LLVM Team
+
+    University of Illinois at Urbana-Champaign
+
+    http://llvm.org
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal with
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimers.
+
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimers in the
+      documentation and/or other materials provided with the distribution.
+
+    * Neither the names of the LLVM Team, University of Illinois at
+      Urbana-Champaign, nor the names of its contributors may be used to
+      endorse or promote products derived from this Software without specific
+      prior written permission.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
+SOFTWARE.
+
+
+================================================================================
+5. Microsoft Public License (Ms-PL)
+================================================================================
+
+Microsoft Public License (Ms-PL)
+
+This license governs use of the accompanying software. If you use the
+software, you accept this license. If you do not accept the license, do not
+use the software.
+
+1. Definitions
+
+The terms "reproduce," "reproduction," "derivative works," and "distribution"
+have the same meaning here as under U.S. copyright law.
+
+A "contribution" is the original software, or any additions or changes to the
+software.
+
+A "contributor" is any person that distributes its contribution under this
+license.
+
+"Licensed patents" are a contributor's patent claims that read directly on its
+contribution.
+
+2. Grant of Rights
+
+(A) Copyright Grant- Subject to the terms of this license, including the
+license conditions and limitations in section 3, each contributor grants you a
+non-exclusive, worldwide, royalty-free copyright license to reproduce its
+contribution, prepare derivative works of its contribution, and distribute its
+contribution or any derivative works that you create.
+
+(B) Patent Grant- Subject to the terms of this license, including the license
+conditions and limitations in section 3, each contributor grants you a
+non-exclusive, worldwide, royalty-free license under its licensed patents to
+make, have made, use, sell, offer for sale, import, and/or otherwise dispose
+of its contribution in the software or derivative works of the contribution in
+the software.
+
+3. Conditions and Limitations
+
+(A) No Trademark License- This license does not grant you rights to use any
+contributors' name, logo, or trademarks.
+
+(B) If you bring a patent claim against any contributor over patents that you
+claim are infringed by the software, your patent license from such contributor
+to the software ends automatically.
+
+(C) If you distribute any portion of the software, you must retain all
+copyright, patent, trademark, and attribution notices that are present in the
+software.
+
+(D) If you distribute any portion of the software in source code form, you may
+do so only under this license by including a complete copy of this license
+with your distribution. If you distribute any portion of the software in
+compiled or object code form, you may only do so under a license that complies
+with this license.
+
+(E) The software is licensed "as-is." You bear the risk of using it. The
+contributors give no express warranties, guarantees or conditions. You may
+have additional consumer rights under your local laws which this license
+cannot change. To the extent permitted under your local laws, the contributors
+exclude the implied warranties of merchantability, fitness for a particular
+purpose and non-infringement.
