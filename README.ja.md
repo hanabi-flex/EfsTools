@@ -115,13 +115,13 @@ EFSのパスは`/`で始まります。各コマンドのすべてのオプシ�
 
 | コマンド | 説明 | 例 |
 | --- | --- | --- |
-| `listDirectory` | 一覧の表示。`-r`でサブフォルダーも表示 | `EfsTools.exe listDirectory -p /safe/test -r` |
+| `listDirectory` | 一覧の表示。`-r`でサブフォルダーの中身も表示 | `EfsTools.exe listDirectory -p /safe/test -r` |
 | `createDirectory` | フォルダーの作成。親フォルダーも一緒に作成 | `EfsTools.exe createDirectory -p /safe/test` |
 | `deleteDirectory` | フォルダーの削除。**中身もすべて削除** | `EfsTools.exe deleteDirectory -p /safe/test` |
 | `downloadDirectory` | 端末のフォルダーをPCにダウンロード | `EfsTools.exe downloadDirectory -i / -o c:\backup\efs` |
 | `uploadDirectory` | PCのフォルダー（`-i`）の中身を端末のフォルダー（`-o`）にアップロード | `EfsTools.exe uploadDirectory -i c:\backup\efs -o / --verify` |
 
-`downloadDirectory`は、ファイル名の末尾にアクセス権と種類を`__アクセス権_種類`の形式で付加します。`uploadDirectory`はこの情報を読み取り、同じアクセス権と種類でアップロードします。`-n`を付けると、この情報を付けずに元の名前で保存します。そのため、バックアップでは`-n`を使わず、ダウンロードしたファイルの名前も変更しないでください。
+`downloadDirectory`は、ファイル名の末尾にアクセス権と種類を`__アクセス権_種類`の形式で付加します。`uploadDirectory`はこの情報を読み取り、同じアクセス権と種類でアップロードします。`downloadDirectory`に`-n`を付けると、この情報を付けずに元の名前で保存します。そのため、バックアップでは`-n`を使わず、ダウンロードしたファイルの名前も変更しないでください。
 
 `uploadDirectory`は、`-i`に指定したフォルダーそのものを端末に作成しません。`nv`フォルダーだけをアップロードするには、`-i c:\backup\efs\nv -o /nv`のように、端末側のフォルダーまで指定してください。
 
@@ -136,7 +136,7 @@ EFSのパスは`/`で始まります。各コマンドのすべてのオプシ�
 | コマンド | 説明 | 例 |
 | --- | --- | --- |
 | `getModemConfig` | 端末の設定をJSONで保存 | `EfsTools.exe getModemConfig -p items_phone.json` |
-| | PCにあるEFSのフォルダーまたはMBNファイルから保存 | `EfsTools.exe getModemConfig -i .\backup -p items_backup.json` |
+| | PCにあるEFSのフォルダーまたはMBNファイルから設定をJSONで保存 | `EfsTools.exe getModemConfig -i .\backup -p items_backup.json` |
 | `setModemConfig` | JSONの設定を端末に適用。端末に存在しないEFSファイルの設定は、通知せずにスキップ | `EfsTools.exe setModemConfig -p items_phone.json` |
 | | 端末に適用する代わりに、PCのフォルダーにEFSと同じ構造で出力 | `EfsTools.exe setModemConfig -p items.json -o .\efs` |
 | `extractMbn` | MBNファイルの展開 | `EfsTools.exe extractMbn -i mcfg_sw.mbn -p mcfg` |
@@ -165,13 +165,13 @@ EFSのパスは`/`で始まります。各コマンドのすべてのオプシ�
 
 `uploadDirectory`は、一部のファイルをアップロードできなくても残りのアップロードを続け、`1`で終了します。`--verify`を付けた場合は、比較まで行ってから終了します。端末がNVアイテムを受け付けなかった場合や、比較したNVアイテムの値が異なる場合は、警告を表示するだけで、終了コードには影響しません。
 
-Windowsで、ポートが使用中であることを示すエラー（170）が発生した場合は、0.5秒間隔で最大10秒間、ポートを開く操作を再試行し、それでも開けなければ`3`で終了します。ほかの理由で開けない場合は、すぐに`3`で終了します。ポートが`auto`で、使用できるポートが1つもない場合は、`1`で終了します。
+Windowsで、ポートが使用中であることを示すエラー（170）が発生した場合は、0.5秒間隔で最大10秒間、ポートを開く操作を再試行し、それでも開けなければ`3`で終了します。ほかの理由で開けない場合は、すぐに`3`で終了します。ポートが`auto`で、PCにシリアルポートが1つもない場合は、`1`で終了します。
 
 ## オリジナルとの違い
 
 オリジナルの0.14をもとに、このフォークで変更した点です。
 
-- **大量のデータをアップロードするとファイルが壊れる問題を修正しました**。1回の接続で送信したデータが128KBを超えるたびに、その境界にまたがるコマンドが2つに分割されていました。端末がこのコマンドを拒否してもプログラムは通知しなかったため、境界ごとにファイルから最大4096バイトが欠落する可能性がありました。
+- **大量のデータをアップロードするとファイルが壊れる問題を修正しました**。同じ接続での累計送信量が128KBの倍数を超えるたびに、その境界にまたがるコマンドが2つに分割されていました。端末がこのコマンドを拒否してもプログラムは通知しなかったため、境界ごとにファイルから最大4096バイトが欠落する可能性がありました。
 - 端末がファイルの書き込みを拒否したり、一部しか書き込まなかったりした場合に、無視しないようにしました。残りの部分を続けて書き込むか、エラーとして通知します。
 - `uploadDirectory`に`--verify`を追加しました。
 - コマンドに`--serialPort`を付けて、診断ポートを選べるようにしました。

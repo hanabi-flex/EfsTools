@@ -18,7 +18,7 @@ This is a modified fork of [JohnBel/EfsTools](https://github.com/JohnBel/EfsTool
 - Save modem settings as JSON and apply them
 - Extract MBN (modem configuration) files
 - Receive logs and messages from the modem
-- Serve the EFS over WebDAV
+- Access the EFS via WebDAV
 
 ## Requirements
 
@@ -66,7 +66,7 @@ Edit `EfsTools.dll.config` in the same directory as the program. The default por
 | Setting | Default | Description |
 | --- | --- | --- |
 | `port` | `COM7` | Name of the diagnostic port. With `auto`, the program looks for a Qualcomm port and uses it. |
-| `baudrate` | `38400` | Speed of the port |
+| `baudrate` | `38400` | Baud rate of the port |
 | `password` | `FFFFFFFFFFFFFFFF` | Password sent when connecting |
 | `spc` | `000000` | SPC (service programming code) sent when connecting |
 | `hdlcSendControlChar` | `False` | If `True`, the HDLC delimiter (`7E`) is also sent at the start of each command. |
@@ -74,7 +74,7 @@ Edit `EfsTools.dll.config` in the same directory as the program. The default por
 
 If `auto` finds no Qualcomm port, the program uses the first serial port it finds. If other serial devices are connected or there is more than one diagnostic port, enter the port name yourself.
 
-To use a different port just once, add `--serialPort` to the command instead of editing the configuration file. It takes the same values as `port` and overrides the configuration file. It works with every command except `extractMbn`.
+To use a different port just once, add `--serialPort` to the command instead of editing the configuration file. It takes the same values as `port` and overrides the `port` setting in the configuration file. It works with every command except `extractMbn`.
 
 ```
 EfsTools.exe targetInfo --serialPort COM4
@@ -115,13 +115,13 @@ With `-t`, `writeFile` creates an item file instead of a regular file.
 
 | Command | Description | Example |
 | --- | --- | --- |
-| `listDirectory` | List a directory. `-r` includes subdirectories | `EfsTools.exe listDirectory -p /safe/test -r` |
+| `listDirectory` | List a directory. `-r` includes the contents of subdirectories | `EfsTools.exe listDirectory -p /safe/test -r` |
 | `createDirectory` | Create a directory, including any missing parent directories | `EfsTools.exe createDirectory -p /safe/test` |
 | `deleteDirectory` | Delete a directory **and everything in it** | `EfsTools.exe deleteDirectory -p /safe/test` |
 | `downloadDirectory` | Download a directory from the device to the computer | `EfsTools.exe downloadDirectory -i / -o c:\backup\efs` |
 | `uploadDirectory` | Upload the contents of a directory on the computer (`-i`) to a directory on the device (`-o`) | `EfsTools.exe uploadDirectory -i c:\backup\efs -o / --verify` |
 
-`downloadDirectory` appends the permissions and type of each file to its name, in the form `__permissions_type`. `uploadDirectory` reads this information and uploads the file with the same permissions and type. With `-n`, files are saved under their original names without this information. For a backup, do not use `-n`, and do not rename the downloaded files.
+`downloadDirectory` appends the permissions and type of each file to its name, in the form `__permissions_type`. `uploadDirectory` reads this information and uploads the file with the same permissions and type. With `downloadDirectory -n`, files are saved under their original names without this information. For a backup, do not use `-n`, and do not rename the downloaded files.
 
 `uploadDirectory` does not create the `-i` directory itself on the device. To upload only the `nv` directory, include the directory in the device path as well, for example `-i c:\backup\efs\nv -o /nv`.
 
@@ -165,7 +165,7 @@ For `getModemConfig` and `setModemConfig`, `-s` selects the SIM. `0` (the defaul
 
 If some files cannot be uploaded, `uploadDirectory` continues with the rest and exits with `1`. With `--verify`, it also finishes the comparison before it exits. If the device does not accept an NV item, or the value read back is different, the program only shows a warning. This does not affect the exit code.
 
-If Windows reports that the port is in use (error 170), the program tries to open it again every 0.5 seconds for up to 10 seconds. If it still cannot open the port, it exits with `3`. If the port cannot be opened for any other reason, it exits with `3` immediately. If the port is set to `auto` and there are no ports at all, the exit code is `1`.
+If Windows reports that the port is in use (error 170), the program tries to open it again every 0.5 seconds for up to 10 seconds. If it still cannot open the port, it exits with `3`. If the port cannot be opened for any other reason, it exits with `3` immediately. If the port is set to `auto` and the computer has no serial ports at all, the exit code is `1`.
 
 ## Differences from the original
 
